@@ -51,9 +51,9 @@
 
 .dash-main {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-7);
+  padding: var(--space-6) var(--space-6) var(--space-7);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
@@ -145,55 +145,179 @@
   color: var(--ink-3);
 }
 
-/* Floor table */
-.dash-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+/* Page head */
+.dash-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
 }
 
-.dash-table th,
-.dash-table td {
-  padding: var(--space-3) var(--space-2);
-  text-align: left;
+.dash-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.dash-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.dash-updated {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.dash-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+/* Map on the left, the floor list and tools on the right */
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.dash-side {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.dash-panel h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.dash-map-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
 }
 
-.dash-table thead th {
+.dash-map-head h2 {
+  padding-bottom: var(--space-3);
+}
+
+.dash-tabs {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dash-tabs button {
+  flex: none;
+  padding: var(--space-3) 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  white-space: nowrap;
   color: var(--ink-3);
+  cursor: pointer;
 }
 
-.dash-table tr[aria-current='true'] th,
-.dash-table tr[aria-current='true'] td {
+.dash-tabs button:hover {
+  color: var(--ink);
+}
+
+.dash-tabs button[aria-current='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Floor list */
+.dash-floors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.dash-floor {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  margin: 0 calc(var(--space-3) * -1);
+  width: calc(100% + var(--space-3) * 2);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 120ms ease;
+}
+
+.dash-floors li:first-child .dash-floor {
+  border-top: 0;
+}
+
+.dash-floor:hover {
+  background: var(--surface-sunk);
+}
+
+.dash-floor[aria-current='true'] {
   background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
-.dash-table td[data-full] {
-  color: var(--danger);
+.dash-floor-name {
   font-weight: 600;
 }
 
-.dash-floor-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font-weight: 500;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.dash-floor-free {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ok);
+}
+
+.dash-floor[data-full] .dash-floor-free {
+  color: var(--danger);
+}
+
+.dash-floor .dash-bar {
+  grid-column: 1 / -1;
+}
+
+.dash-floor-meta {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-bar {
-  display: inline-block;
-  width: 80px;
+  display: block;
   height: 6px;
-  margin-right: var(--space-2);
-  vertical-align: middle;
   border-radius: 3px;
   background: var(--surface-sunk);
   overflow: hidden;
@@ -202,16 +326,33 @@
 .dash-bar span {
   display: block;
   height: 100%;
-  background: var(--seat-taken-ink);
+  border-radius: 3px;
+  background: var(--accent);
 }
 
-.dash-share {
-  font-size: 0.875rem;
-  color: var(--ink-2);
+.dash-floor[data-full] .dash-bar span {
+  background: var(--danger);
+}
+
+.dash-stat-meter {
+  margin-top: var(--space-2);
 }
 
 .dash-map {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1360px) {
+  .dash-main {
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+  }
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-side {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -226,14 +367,6 @@
   }
   .dash-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dash-bar {
-    display: none;
-  }
-  .dash-table th,
-  .dash-table td {
-    padding: var(--space-2) var(--space-1);
-    font-size: 0.875rem;
   }
   .dash-map {
     padding: var(--space-4) var(--space-3);
@@ -262,9 +395,19 @@
 }
 
 .dash-demo-buttons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+}
+
+.dash-demo-buttons .btn {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.dash-demo-buttons .btn-primary,
+.dash-demo-buttons .btn:last-child {
+  grid-column: 1 / -1;
 }
 
 /* B4.4 fire drill */
@@ -318,9 +461,15 @@
 
 @media print {
   body.printing-drill .dash-header,
-  body.printing-drill .dash-main > :not(.dash-drill),
+  body.printing-drill .dash-main > :not(.dash-grid),
+  body.printing-drill .dash-grid > :not(.dash-side),
+  body.printing-drill .dash-side > :not(.dash-drill),
   body.printing-drill .dash-drill-actions {
     display: none;
+  }
+  body.printing-drill .dash-grid,
+  body.printing-drill .dash-side {
+    display: block;
   }
   body.printing-drill .dash-drill {
     border: 0;
@@ -442,5 +591,43 @@
 @media (max-width: 720px) {
   .dash-analytics-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tables (most-used seats, fire drill list) */
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-table th,
+.dash-table td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-table thead th {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .dash-table th,
+  .dash-table td {
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.875rem;
+  }
+}
+
+/* The side rail takes width, so the dashboard's map uses slightly smaller seats. */
+@media (min-width: 1361px) {
+  .dash-map .seatmap {
+    --seat: 27px;
+    --seat-gap: 5px;
   }
 }

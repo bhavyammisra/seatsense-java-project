@@ -157,8 +157,9 @@
 }
 
 /* Seats. Each state differs in fill AND outline style, so colour is never
-   the only cue: free = outlined, selected = solid, taken = solid grey with a
-   strike, on break = dashed, held = striped, out of service = dotted. */
+   the only cue: free = outlined with its number, selected = solid, taken =
+   flat grey with a dot and no number, on break = dashed, held = striped,
+   out of service = dotted. */
 .seat {
   position: relative;
   width: var(--seat);
@@ -168,13 +169,19 @@
   place-items: center;
   border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
   border: 1.5px solid var(--seat-free);
-  background: var(--seat-free-bg);
+  background: color-mix(in srgb, var(--seat-free) 9%, var(--seat-free-bg));
   color: var(--seat-free);
+  font-weight: 600;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1;
   cursor: default;
-  transition: background-color 100ms ease, color 100ms ease, transform 100ms ease;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.seat[data-state='FREE']:not(:disabled):active,
+.seat[data-state='SELECTED']:active {
+  transform: scale(0.94);
 }
 
 .seat[data-state='FREE']:not(:disabled) {
@@ -202,8 +209,13 @@
 .seat[data-state='TAKEN']::after {
   content: '';
   position: absolute;
-  inset: 6px;
-  background: linear-gradient(135deg, transparent 46%, var(--seat-taken-ink) 46%, var(--seat-taken-ink) 54%, transparent 54%);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--seat-taken-ink);
 }
 
 .seat[data-state='ON_BREAK'] {
@@ -272,5 +284,20 @@
 }
 
 .seat-swatch[data-state='TAKEN']::after {
-  inset: 3px;
+  width: 3px;
+  height: 3px;
+}
+
+/* Shown only when the floor is wider than the screen. */
+.seatmap-hint {
+  display: none;
+  margin-bottom: var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1180px) {
+  .seatmap-hint {
+    display: block;
+  }
 }

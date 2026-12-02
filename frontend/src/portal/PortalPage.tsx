@@ -107,13 +107,27 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
       </header>
 
       <main className="portal-main">
-        {availability && (
-          <p className="portal-availability" data-full={availability.full || undefined}>
-            {availability.full
-              ? 'The library is full right now.'
-              : `${availability.free} seats are free right now. You can go straight to the gate.`}
-          </p>
-        )}
+        <section className="portal-hello" aria-label="Right now">
+          <p className="portal-label">Student portal</p>
+          <h1>Hello, {(me.student?.name ?? me.username).split(' ')[0]}</h1>
+          {availability && (
+            <>
+              <p className="portal-availability" data-full={availability.full || undefined}>
+                {availability.full
+                  ? 'The library is full right now. Join the waitlist and the first seat that frees up is held for you.'
+                  : `${availability.free} seats are free right now. You can go straight to the gate.`}
+              </p>
+              <ul className="portal-floors">
+                {availability.floors.map((f) => (
+                  <li key={f.id} data-full={f.full || undefined}>
+                    <span>{f.name}</span>
+                    <strong>{f.full ? 'Full' : `${f.free} free`}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
         {banner && (
           <p className="portal-banner" role="status">
             {banner}
@@ -125,78 +139,84 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
           </p>
         )}
 
-        {!place ? (
-          <p className="portal-muted">Loading…</p>
-        ) : place.status === 'WAITING' ? (
-          <section className="portal-card">
-            <p className="portal-label">Waitlist</p>
-            <h1>
-              You are <span className="portal-big">#{place.position}</span> in the queue
-            </h1>
-            <p className="portal-muted">When a seat frees up, it is held for you for 15 minutes and you are told here.</p>
-            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(leaveWaitlist)}>
-              Leave the queue
-            </button>
-          </section>
-        ) : place.status === 'OFFERED' || place.status === 'ACCEPTED' ? (
-          <section className="portal-card portal-offer">
-            <p className="portal-label">{place.status === 'OFFERED' ? 'A seat is held for you' : 'Your seat is waiting'}</p>
-            <h1 className="mono portal-seat">{place.offeredSeat}</h1>
-            {place.offerExpiresAt && <Countdown until={place.offerExpiresAt} onEnd={refresh} />}
-            <p className="portal-muted">
-              {place.status === 'OFFERED'
-                ? 'Accept to get a fresh 15 minutes to walk over. Then scan your ID at the gate.'
-                : 'Scan your ID at the gate and the kiosk gives you this seat.'}
-            </p>
-            <div className="portal-actions">
-              {place.status === 'OFFERED' && (
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(acceptOffer)}>
-                  Accept, I am coming
-                </button>
-              )}
+        <div className="portal-cards">
+          {!place ? (
+            <p className="portal-muted">Loading…</p>
+          ) : place.status === 'WAITING' ? (
+            <section className="portal-card">
+              <p className="portal-label">Waitlist</p>
+              <h1>
+                You are <span className="portal-big">#{place.position}</span> in the queue
+              </h1>
+              <p className="portal-muted">
+                When a seat frees up, it is held for you for 15 minutes and you are told here.
+              </p>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(leaveWaitlist)}>
-                Give it up
+                Leave the queue
               </button>
-            </div>
-          </section>
-        ) : (
-          <section className="portal-card">
-            <p className="portal-label">Waitlist</p>
-            <h1>Not on the waitlist</h1>
-            <p className="portal-muted">
-              Join when the library is full. The first seat that frees on your floor is held for you for 15 minutes.
-            </p>
-            <label className="portal-field">
-              Floor
-              <select value={floorPref} onChange={(e) => setFloorPref(e.target.value)}>
-                <option value="">Any floor</option>
-                {availability?.floors.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy}
-              onClick={() => act(() => joinWaitlist(floorPref || null))}
-            >
-              Join the waitlist
-            </button>
-          </section>
-        )}
+            </section>
+          ) : place.status === 'OFFERED' || place.status === 'ACCEPTED' ? (
+            <section className="portal-card portal-offer">
+              <p className="portal-label">
+                {place.status === 'OFFERED' ? 'A seat is held for you' : 'Your seat is waiting'}
+              </p>
+              <h1 className="mono portal-seat">{place.offeredSeat}</h1>
+              {place.offerExpiresAt && <Countdown until={place.offerExpiresAt} onEnd={refresh} />}
+              <p className="portal-muted">
+                {place.status === 'OFFERED'
+                  ? 'Accept to get a fresh 15 minutes to walk over. Then scan your ID at the gate.'
+                  : 'Scan your ID at the gate and the kiosk gives you this seat.'}
+              </p>
+              <div className="portal-actions">
+                {place.status === 'OFFERED' && (
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(acceptOffer)}>
+                    Accept, I am coming
+                  </button>
+                )}
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(leaveWaitlist)}>
+                  Give it up
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="portal-card">
+              <p className="portal-label">Waitlist</p>
+              <h1>Not on the waitlist</h1>
+              <p className="portal-muted">
+                Join when the library is full. The first seat that frees on your floor is held for you for 15 minutes.
+              </p>
+              <label className="portal-field">
+                Floor
+                <select value={floorPref} onChange={(e) => setFloorPref(e.target.value)}>
+                  <option value="">Any floor</option>
+                  {availability?.floors.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={() => act(() => joinWaitlist(floorPref || null))}
+              >
+                Join the waitlist
+              </button>
+            </section>
+          )}
 
-        {availability && (
-          <FloorAlerts
-            floors={availability.floors}
-            alerts={alerts}
-            busy={busy}
-            onSet={(floorId, minFree) => act(() => setAlert(floorId, minFree))}
-            onCancel={(id) => act(() => cancelAlert(id))}
-          />
-        )}
+          {availability && (
+            <FloorAlerts
+              floors={availability.floors}
+              alerts={alerts}
+              busy={busy}
+              onSet={(floorId, minFree) => act(() => setAlert(floorId, minFree))}
+              onCancel={(id) => act(() => cancelAlert(id))}
+            />
+          )}
+        </div>
       </main>
     </div>
   )
@@ -252,16 +272,15 @@ function FloorAlerts({
         </label>
         <label className="portal-field">
           Free seats
-          <input
-            type="number"
-            min={1}
-            max={50}
-            value={minFree}
-            onChange={(e) => setMinFree(Number(e.target.value))}
-          />
+          <input type="number" min={1} max={50} value={minFree} onChange={(e) => setMinFree(Number(e.target.value))} />
         </label>
       </div>
-      <button type="button" className="btn btn-primary" disabled={busy || !floorId} onClick={() => onSet(floorId, minFree)}>
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={busy || !floorId}
+        onClick={() => onSet(floorId, minFree)}
+      >
         Alert me
       </button>
     </section>

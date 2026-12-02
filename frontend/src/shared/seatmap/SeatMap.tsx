@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Fixture, Floor, Seat, SeatState, SeatStates } from '../layout'
 import './seatmap.css'
 
@@ -34,10 +35,18 @@ export default function SeatMap({
   clickableStates = ['FREE'],
 }: Props) {
   const selectedSet = new Set(selected)
+  const scroller = useRef<HTMLDivElement>(null)
+
+  // On a narrow screen the floor is wider than the view: start in the middle, where the seats are.
+  useEffect(() => {
+    const el = scroller.current
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+  }, [floor.id])
 
   return (
     <div className="seatmap" aria-label={`${floor.name} seat map`}>
-      <div className="seatmap-scroll">
+      <p className="seatmap-hint">Swipe sideways to see the whole floor.</p>
+      <div className="seatmap-scroll" ref={scroller}>
         <div className="seatmap-inner">
           {floor.sections.map((section) => {
             const seats = floor.seats.filter((s) => s.section === section.id)

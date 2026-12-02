@@ -254,146 +254,177 @@ function Dashboard() {
   const insideOn = (id: string) => headcount.floors.find((f) => f.id === id)?.inside ?? 0
   const takenShare = availability.total ? (availability.total - availability.free) / availability.total : 0
 
+  const floorName = floors.find((f) => f.id === floorId)?.name ?? 'Seat map'
+
   return (
     <>
+      <div className="dash-top">
+        <div>
+          <p className="dash-eyebrow">Nava Nalanda Library</p>
+          <h1 className="dash-title">Right now</h1>
+        </div>
+        <p className="dash-updated">
+          <span className="dash-live" aria-hidden="true" />
+          Live, updated {clock(availability.updatedAt)}
+        </p>
+      </div>
+
       <section className="dash-stats" aria-label="Right now">
         <Stat label="In seats now" value={headcount.inside} />
         <Stat label="On a break" value={headcount.onBreak} />
         <Stat label="Free seats" value={availability.free} tone={availability.full ? 'danger' : 'ok'} />
-        <Stat label="Occupancy" value={`${Math.round(takenShare * 100)}%`} hint={`of ${availability.total} seats`} />
+        <Stat
+          label="Occupancy"
+          value={`${Math.round(takenShare * 100)}%`}
+          hint={`of ${availability.total} seats`}
+          meter={takenShare}
+        />
       </section>
 
-      <section className="dash-panel">
-        <h2>By floor</h2>
-        <table className="dash-table">
-          <thead>
-            <tr>
-              <th scope="col">Floor</th>
-              <th scope="col">In seats</th>
-              <th scope="col">Free</th>
-              <th scope="col">Seats</th>
-              <th scope="col">Occupancy</th>
-            </tr>
-          </thead>
-          <tbody>
-            {availability.floors.map((f) => {
-              const share = f.total ? (f.total - f.free) / f.total : 0
-              return (
-                <tr key={f.id} aria-current={f.id === floorId ? 'true' : undefined}>
-                  <th scope="row">
-                    <button type="button" className="dash-floor-link" onClick={() => setFloorId(f.id)}>
-                      {f.name}
-                    </button>
-                  </th>
-                  <td>{insideOn(f.id)}</td>
-                  <td data-full={f.full || undefined}>{f.full ? 'Full' : f.free}</td>
-                  <td>{f.total}</td>
-                  <td>
-                    <span className="dash-bar" aria-hidden="true">
-                      <span style={{ width: `${share * 100}%` }} />
-                    </span>
-                    <span className="dash-share">{Math.round(share * 100)}%</span>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </section>
-
-      <FireDrillPanel refreshKey={availability.updatedAt} />
-
-      {demo && (
-        <section className="dash-panel dash-demo" aria-label="Demo controls">
-          <h2>Demo controls</h2>
-          <p className="dash-muted">
-            Only on a dev run. Simulated students fill the library like an exam evening; the clock moves forward so
-            breaks and waitlist offers run out on stage.
-          </p>
-          <div className="dash-demo-buttons">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={demoBusy}
-              onClick={() => runDemo(simRush, 'Exam evening started: the library is filling up.')}
-            >
-              Exam evening rush
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={demoBusy}
-              onClick={() => runDemo(() => simClock(30), 'Clock moved 30 minutes forward.')}
-            >
-              Clock +30 min
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={demoBusy}
-              onClick={() => runDemo(simReset, 'Everyone has left and the waitlist is empty.')}
-            >
-              Reset
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={demoBusy}
-              onClick={() =>
-                runDemo(simHistory, '4 weeks of sample history written. Predictions and the heatmap now use it.')
-              }
-            >
-              Sample history
-            </button>
+      <div className="dash-grid">
+        <section className="dash-panel dash-map" aria-label="Seat map">
+          <div className="dash-map-head">
+            <h2>{floorName}</h2>
+            <nav className="dash-tabs" aria-label="Choose a floor">
+              {floors.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-current={f.id === floorId ? 'true' : undefined}
+                  onClick={() => setFloorId(f.id)}
+                >
+                  {f.name}
+                </button>
+              ))}
+            </nav>
           </div>
+          <p className="dash-muted dash-hint">Click a free seat to take it out of service, or a dotted seat to put it back.</p>
+          {pending && (
+            <div className="dash-confirm" role="alertdialog" aria-label="Confirm seat change">
+              <span>
+                {map?.states[pending.code] === 'OUT_OF_SERVICE'
+                  ? `Put ${pending.code} back into service?`
+                  : `Take ${pending.code} out of service?`}
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => toggleService(pending, map?.states[pending.code] !== 'OUT_OF_SERVICE')}
+              >
+                Confirm
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setPending(null)}>
+                Cancel
+              </button>
+            </div>
+          )}
+          {actionMessage && (
+            <p className="dash-action" role="status">
+              {actionMessage}
+            </p>
+          )}
+          {map && map.floor.id === floorId ? (
+            <>
+              <SeatMap
+                floor={map.floor}
+                states={map.states}
+                clickableStates={['FREE', 'OUT_OF_SERVICE']}
+                onSeatClick={setPending}
+              />
+              <SeatLegend showSelected={false} />
+            </>
+          ) : (
+            <p className="dash-muted">Loading the floor…</p>
+          )}
         </section>
-      )}
 
-      <section className="dash-panel dash-map" aria-label="Seat map">
-        <h2>{floors.find((f) => f.id === floorId)?.name ?? 'Seat map'}</h2>
-        <p className="dash-muted dash-hint">Click a free seat to take it out of service, or a dotted seat to put it back.</p>
-        {pending && (
-          <div className="dash-confirm" role="alertdialog" aria-label="Confirm seat change">
-            <span>
-              {map?.states[pending.code] === 'OUT_OF_SERVICE'
-                ? `Put ${pending.code} back into service?`
-                : `Take ${pending.code} out of service?`}
-            </span>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => toggleService(pending, map?.states[pending.code] !== 'OUT_OF_SERVICE')}
-            >
-              Confirm
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setPending(null)}>
-              Cancel
-            </button>
-          </div>
-        )}
-        {actionMessage && (
-          <p className="dash-action" role="status">
-            {actionMessage}
-          </p>
-        )}
-        {map && map.floor.id === floorId ? (
-          <>
-            <SeatMap
-              floor={map.floor}
-              states={map.states}
-              clickableStates={['FREE', 'OUT_OF_SERVICE']}
-              onSeatClick={setPending}
-            />
-            <SeatLegend showSelected={false} />
-          </>
-        ) : (
-          <p className="dash-muted">Loading the floor…</p>
-        )}
-      </section>
+        <aside className="dash-side">
+          <section className="dash-panel" aria-label="By floor">
+            <h2>By floor</h2>
+            <ul className="dash-floors">
+              {availability.floors.map((f) => {
+                const share = f.total ? (f.total - f.free) / f.total : 0
+                return (
+                  <li key={f.id}>
+                    <button
+                      type="button"
+                      className="dash-floor"
+                      aria-current={f.id === floorId ? 'true' : undefined}
+                      data-full={f.full || undefined}
+                      onClick={() => setFloorId(f.id)}
+                    >
+                      <span className="dash-floor-name">{f.name}</span>
+                      <span className="dash-floor-free">{f.full ? 'Full' : `${f.free} free`}</span>
+                      <span className="dash-bar" aria-hidden="true">
+                        <span style={{ width: `${share * 100}%` }} />
+                      </span>
+                      <span className="dash-floor-meta">
+                        {insideOn(f.id)} in seats of {f.total}, {Math.round(share * 100)}% taken
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          <FireDrillPanel refreshKey={availability.updatedAt} />
+
+          {demo && (
+            <section className="dash-panel dash-demo" aria-label="Demo controls">
+              <h2>Demo controls</h2>
+              <p className="dash-muted">
+                Only on a dev run. Simulated students fill the library like an exam evening; the clock moves forward
+                so breaks and waitlist offers run out on stage.
+              </p>
+              <div className="dash-demo-buttons">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={demoBusy}
+                  onClick={() => runDemo(simRush, 'Exam evening started: the library is filling up.')}
+                >
+                  Exam evening rush
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={demoBusy}
+                  onClick={() => runDemo(() => simClock(30), 'Clock moved 30 minutes forward.')}
+                >
+                  Clock +30 min
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={demoBusy}
+                  onClick={() => runDemo(simReset, 'Everyone has left and the waitlist is empty.')}
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={demoBusy}
+                  onClick={() =>
+                    runDemo(simHistory, '4 weeks of sample history written. Predictions and the heatmap now use it.')
+                  }
+                >
+                  Sample history
+                </button>
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
 
       <AnalyticsPanel refreshKey={analyticsKey} />
     </>
   )
+}
+
+function clock(iso: string) {
+  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
 function Stat({
@@ -401,17 +432,24 @@ function Stat({
   value,
   hint,
   tone,
+  meter,
 }: {
   label: string
   value: number | string
   hint?: string
   tone?: 'ok' | 'danger'
+  meter?: number
 }) {
   return (
     <div className="dash-stat" data-tone={tone}>
       <span className="dash-stat-label">{label}</span>
       <span className="dash-stat-value">{value}</span>
       {hint && <span className="dash-stat-hint">{hint}</span>}
+      {meter !== undefined && (
+        <span className="dash-bar dash-stat-meter" aria-hidden="true">
+          <span style={{ width: `${meter * 100}%` }} />
+        </span>
+      )}
     </div>
   )
 }
