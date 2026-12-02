@@ -1,15 +1,27 @@
 .seatmap {
-  --seat: 30px;
+  --seat-max: 30px;
+  --seat-min: 22px;
   --seat-gap: 6px;
   --label: 22px;
   width: 100%;
+  container-type: inline-size;
 }
 
 @media (max-width: 640px) {
   .seatmap {
-    --seat: 26px;
+    --seat-max: 26px;
     --seat-gap: 4px;
   }
+}
+
+/* Seats shrink to fit the width they have (--cols is the floor's grid width), down to --seat-min.
+   Below that the map scrolls sideways instead. */
+.seatmap-grid {
+  --seat: clamp(
+    var(--seat-min),
+    calc((100cqi - 2 * var(--label) - (var(--cols) + 1) * var(--seat-gap)) / var(--cols)),
+    var(--seat-max)
+  );
 }
 
 /* The map can be wider than a phone. Only the map scrolls sideways, never the page. */
@@ -290,14 +302,8 @@
 
 /* Shown only when the floor is wider than the screen. */
 .seatmap-hint {
-  display: none;
   margin-bottom: var(--space-3);
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
 
-@media (max-width: 1180px) {
-  .seatmap-hint {
-    display: block;
-  }
-}

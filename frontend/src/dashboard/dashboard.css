@@ -342,7 +342,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (max-width: 1360px) {
+@media (max-width: 1240px) {
   .dash-main {
     padding-left: var(--space-5);
     padding-right: var(--space-5);
@@ -624,10 +624,4 @@
   }
 }
 
-/* The side rail takes width, so the dashboard's map uses slightly smaller seats. */
-@media (min-width: 1361px) {
-  .dash-map .seatmap {
-    --seat: 27px;
-    --seat-gap: 5px;
-  }
-}
+
