@@ -423,8 +423,10 @@ function Dashboard() {
   )
 }
 
+const clockFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+
 function clock(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return clockFormat.format(new Date(iso))
 }
 
 function Stat({
