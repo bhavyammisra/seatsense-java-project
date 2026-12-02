@@ -264,8 +264,7 @@ function Dashboard() {
           <h1 className="dash-title">Right now</h1>
         </div>
         <p className="dash-updated">
-          <span className="dash-live" aria-hidden="true" />
-          Live, updated {clock(availability.updatedAt)}
+          Seats last changed at {clock(availability.updatedAt)}
         </p>
       </div>
 
@@ -285,18 +284,18 @@ function Dashboard() {
         <section className="dash-panel dash-map" aria-label="Seat map">
           <div className="dash-map-head">
             <h2>{floorName}</h2>
-            <nav className="dash-tabs" aria-label="Choose a floor">
+            <div className="dash-tabs" role="group" aria-label="Choose a floor">
               {floors.map((f) => (
                 <button
                   key={f.id}
                   type="button"
-                  aria-current={f.id === floorId ? 'true' : undefined}
+                  aria-pressed={f.id === floorId}
                   onClick={() => setFloorId(f.id)}
                 >
                   {f.name}
                 </button>
               ))}
-            </nav>
+            </div>
           </div>
           <p className="dash-muted dash-hint">Click a free seat to take it out of service, or a dotted seat to put it back.</p>
           {pending && (
@@ -349,7 +348,7 @@ function Dashboard() {
                     <button
                       type="button"
                       className="dash-floor"
-                      aria-current={f.id === floorId ? 'true' : undefined}
+                      aria-pressed={f.id === floorId}
                       data-full={f.full || undefined}
                       onClick={() => setFloorId(f.id)}
                     >

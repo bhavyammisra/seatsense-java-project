@@ -203,6 +203,8 @@ Take them in this order unless we agree otherwise.
 | [x] B4.4 Fire-drill headcount view | [ ] S4.4 Accessible reserved seats |
 | [x] B4.5 Entrance display mode | [ ] S4.5 Desk QR confirmation |
 
+- [x] **B4.6 UI polish pass (Bhavyam).** Two-column librarian dashboard, full-screen entrance display, portal greeting with per-floor counts, floor counts on the kiosk idle screen, and a seat map that fits its container and only scrolls on narrow screens.
+
 ---
 
 ## Can start any time (no dependencies)

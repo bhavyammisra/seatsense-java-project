@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Fixture, Floor, Seat, SeatState, SeatStates } from '../layout'
 import './seatmap.css'
 
@@ -40,7 +40,7 @@ export default function SeatMap({
 
   // On a narrow screen the floor is wider than the view: start in the middle, where the seats are,
   // and say that the map scrolls.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scroller.current
     if (!el) return
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
@@ -48,12 +48,13 @@ export default function SeatMap({
     check()
     const observer = new ResizeObserver(check)
     observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
     return () => observer.disconnect()
   }, [floor.id])
 
   return (
     <div className="seatmap" aria-label={`${floor.name} seat map`}>
-      {overflows && <p className="seatmap-hint">Swipe sideways to see the whole floor.</p>}
+      {overflows && <p className="seatmap-hint">Scroll sideways to see the whole floor.</p>}
       <div className="seatmap-scroll" ref={scroller}>
         <div className="seatmap-inner">
           {floor.sections.map((section) => {

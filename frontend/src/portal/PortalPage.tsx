@@ -109,7 +109,7 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
       <main className="portal-main">
         <section className="portal-hello" aria-label="Right now">
           <p className="portal-label">Student portal</p>
-          <h1>Hello, {(me.student?.name ?? me.username).split(' ')[0]}</h1>
+          <h1>Hello, {(me.student?.name || me.username).split(' ')[0]}</h1>
           {availability && (
             <>
               <p className="portal-availability" data-full={availability.full || undefined}>
@@ -145,9 +145,9 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
           ) : place.status === 'WAITING' ? (
             <section className="portal-card">
               <p className="portal-label">Waitlist</p>
-              <h1>
+              <h2>
                 You are <span className="portal-big">#{place.position}</span> in the queue
-              </h1>
+              </h2>
               <p className="portal-muted">
                 When a seat frees up, it is held for you for 15 minutes and you are told here.
               </p>
@@ -160,7 +160,7 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
               <p className="portal-label">
                 {place.status === 'OFFERED' ? 'A seat is held for you' : 'Your seat is waiting'}
               </p>
-              <h1 className="mono portal-seat">{place.offeredSeat}</h1>
+              <h2 className="mono portal-seat">{place.offeredSeat}</h2>
               {place.offerExpiresAt && <Countdown until={place.offerExpiresAt} onEnd={refresh} />}
               <p className="portal-muted">
                 {place.status === 'OFFERED'
@@ -181,7 +181,7 @@ function Portal({ me, onSignOut }: { me: Me; onSignOut: () => Promise<void> }) {
           ) : (
             <section className="portal-card">
               <p className="portal-label">Waitlist</p>
-              <h1>Not on the waitlist</h1>
+              <h2>Not on the waitlist</h2>
               <p className="portal-muted">
                 Join when the library is full. The first seat that frees on your floor is held for you for 15 minutes.
               </p>

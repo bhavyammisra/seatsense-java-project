@@ -24,6 +24,13 @@
   );
 }
 
+/* Browsers without container units get the full seat size and scroll instead. */
+@supports not (width: 1cqi) {
+  .seatmap-grid {
+    --seat: var(--seat-max);
+  }
+}
+
 /* The map can be wider than a phone. Only the map scrolls sideways, never the page. */
 .seatmap-scroll {
   overflow-x: auto;

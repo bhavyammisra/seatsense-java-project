@@ -59,7 +59,7 @@ export default function DisplayPage() {
               <p>
                 {availability.full
                   ? `All ${availability.total} seats are taken right now.`
-                  : `of ${availability.total} across four floors. Scan your ID card at the gate and the kiosk gives you a seat.`}
+                  : `of ${availability.total} across ${availability.floors.length} floors. Scan your ID card at the gate and the kiosk gives you a seat.`}
               </p>
             </section>
 
