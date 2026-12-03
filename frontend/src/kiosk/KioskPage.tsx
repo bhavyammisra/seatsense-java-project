@@ -160,6 +160,16 @@ function Idle({ availability }: { availability: Availability | null }) {
             : `${availability.free} of ${availability.total} seats are free.`
           : 'Loading seats…'}
       </p>
+      {availability && (
+        <ul className="kiosk-idle-floors" aria-label="Free seats by floor">
+          {availability.floors.map((f) => (
+            <li key={f.id} data-full={f.full || undefined}>
+              <span>{f.name}</span>
+              <strong>{f.full ? 'Full' : f.free}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="kiosk-idle-hint">Scan again when you leave, or to take a break.</p>
     </section>
   )

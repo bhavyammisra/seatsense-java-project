@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Fixture, Floor, Seat, SeatState, SeatStates } from '../layout'
 import './seatmap.css'
 
@@ -34,10 +35,27 @@ export default function SeatMap({
   clickableStates = ['FREE'],
 }: Props) {
   const selectedSet = new Set(selected)
+  const scroller = useRef<HTMLDivElement>(null)
+  const [overflows, setOverflows] = useState(false)
+
+  // On a narrow screen the floor is wider than the view: start in the middle, where the seats are,
+  // and say that the map scrolls.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [floor.id])
 
   return (
     <div className="seatmap" aria-label={`${floor.name} seat map`}>
-      <div className="seatmap-scroll">
+      {overflows && <p className="seatmap-hint">Scroll sideways to see the whole floor.</p>}
+      <div className="seatmap-scroll" ref={scroller}>
         <div className="seatmap-inner">
           {floor.sections.map((section) => {
             const seats = floor.seats.filter((s) => s.section === section.id)
@@ -68,6 +86,7 @@ export default function SeatMap({
                 <div
                   className="seatmap-grid"
                   style={{
+                    ['--cols' as string]: floor.gridWidth,
                     gridTemplateColumns: `var(--label) repeat(${floor.gridWidth}, var(--seat)) var(--label)`,
                     gridTemplateRows: `repeat(${rows}, var(--seat))`,
                   }}

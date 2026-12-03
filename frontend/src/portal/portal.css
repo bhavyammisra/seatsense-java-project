@@ -44,11 +44,93 @@
 
 .portal-main {
   width: 100%;
-  max-width: 520px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-7);
+  padding: var(--space-6) var(--space-5) var(--space-7);
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
+}
+
+.portal-hello {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.portal-hello h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.portal-floors {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.portal-floors li {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-left: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.portal-floors li:first-child {
+  border-left: 0;
+}
+
+.portal-floors strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ok);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.portal-floors li[data-full] strong {
+  font-style: italic;
+  color: var(--danger);
+}
+
+.portal-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.portal-cards > .portal-muted {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .portal-main {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+  .portal-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portal-floors {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portal-floors li:nth-child(3) {
+    border-left: 0;
+  }
+  .portal-floors li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }
 
 .portal-availability {
@@ -82,16 +164,20 @@
   border-radius: var(--radius-lg);
 }
 
-.portal-card h1 {
-  font-size: 1.5rem;
+.portal-card h1,
+.portal-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 .portal-label {
-  font-size: 0.8125rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
+  letter-spacing: 0.16em;
+  color: var(--accent);
 }
 
 .portal-big {
@@ -165,4 +251,10 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+/* The held seat's code keeps the mono face and a large size inside the card heading styles. */
+.portal-card .portal-seat {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
 }

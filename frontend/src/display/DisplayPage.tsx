@@ -56,11 +56,16 @@ export default function DisplayPage() {
                   <span className="display-total-count">{availability.free}</span> seats free
                 </h1>
               )}
-              <p>Scan your ID card at the gate and the kiosk gives you a seat.</p>
+              <p>
+                {availability.full
+                  ? `All ${availability.total} seats are taken right now.`
+                  : `of ${availability.total} across ${availability.floors.length} floors. Scan your ID card at the gate and the kiosk gives you a seat.`}
+              </p>
             </section>
 
+            {/* Top floor first, like the directory board by a lift. */}
             <ul className="display-floors">
-              {availability.floors.map((f) => {
+              {[...availability.floors].reverse().map((f) => {
                 const p = predictionFor(predictions, f.id, f.free)
                 return (
                   <li key={f.id} className="display-floor" data-full={f.full || undefined}>
@@ -78,12 +83,14 @@ export default function DisplayPage() {
               })}
             </ul>
 
-            {availability.full && (
-              <p className="display-note">
-                Join the waitlist on the student portal. The first seat that frees up is held for you.
-              </p>
-            )}
-            {source && <p className="display-source">{source}</p>}
+            <footer className="display-foot">
+              {availability.full && (
+                <p className="display-note">
+                  Join the waitlist on the student portal. The first seat that frees up is held for you.
+                </p>
+              )}
+              {source && <p className="display-source">{source}</p>}
+            </footer>
           </>
         )}
       </main>
